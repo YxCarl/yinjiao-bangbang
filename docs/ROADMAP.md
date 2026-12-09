@@ -1,6 +1,6 @@
 # Public roadmap / 公开路线图
 
-**Last updated / 最后更新：2026-10-23**
+**Last updated / 最后更新：2026-12-09**
 
 This roadmap communicates current priorities, not guaranteed delivery dates. Planned work should be linked to a public issue before implementation, and completed work should include tests or other reproducible evidence.
 
@@ -20,6 +20,8 @@ Evidence: [v0.1.0 public beta](https://github.com/YxCarl/yinjiao-bangbang/releas
 - [x] Publish the first tagged source pre-release with automatic ZIP and TAR.GZ archives.
 
 ## Now: v0.2.0 secure and reproducible deployment / 当前：安全且可复现的部署
+
+2026-12-09：修复分支的 14 个锁文件已更新 `follow-redirects` 并重新审计。10 月诊断已确认当时的微信云端安装没有使用锁定的依赖版本；云端验收仍未通过。[PR #8](https://github.com/YxCarl/yinjiao-bangbang/pull/8) 保持草稿，未发布新版本。详见[依赖策略](DEPENDENCIES.md)。
 
 2026-10-23 compatibility follow-up: the installed-SDK suite now has **12 passing contracts**, alongside 132 repository tests and zero dependency audit findings. WeChat Developer Tools 2.02.2608070 successfully compiled a **203,828-byte development preview**. This is not a Cloud Function deployment: the maintainer deferred creating an isolated environment, so live SDK/runtime, rules and dual-account verification remain pending. See [Testing and evidence](TESTING.md).
 
@@ -58,7 +60,7 @@ Priority order / 优先顺序：
 11. [x] Put order claiming and both participant memberships in one retry-safe transaction; local tests cover rollback at each write, competing mentors, legacy-membership repair and preserved message state. Real CloudBase concurrency and migration checks remain part of item 1, not completed by these tests.
 12. [x] Mask profile names for anonymous question orders and mentor-facing conversations, including legacy title-marked orders; verify cross-role behavior locally. This is name masking, not full anonymity, and fresh-environment checks remain pending.
 13. [x] Recheck message sender and recipient permissions inside the message transaction, including revoked approvals, reassigned orders, changed memberships and replays; add regressions against the actual adapter callback.
-14. [ ] Finish isolated verification and review of the coordinated SDK security candidate. Repository remediation is implemented (zero audit findings, installed-SDK contracts); actual runtime, transaction wire compatibility and cloud installer override enforcement are not yet verified.
+14. [ ] Finish isolated verification and review of the coordinated SDK security candidate. The October cloud installer/runtime check failed; a matching dependency tree, live transactions and two-account permissions remain unverified. See [dependency evidence](DEPENDENCIES.md).
 
 ### v0.2.0 definition of done / 完成标准
 

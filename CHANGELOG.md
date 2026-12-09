@@ -8,6 +8,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Changed
 
+- Updated the SDK candidate's 14 locks to `follow-redirects@1.16.3` after a new advisory. Added root/nested lock and installed-Axios version checks; GitHub now audits even docs-only commits and shows severity counts in the job summary. No cloud deployment or release.
 - Prepared an SDK security candidate: all 14 functions use wx-server-sdk 4.0.2 with scoped Axios 0.34.0 and CloudBase database 1.5.1 overrides. The locked tree's 2026-10-22 audit has zero findings. Added installed-SDK contract tests and offline override/nested-version checks; isolated cloud validation and review are required before merge/deployment.
 
 - Revalidated sender membership, current order assignment and mentor approval inside message transactions; rechecked recipient membership before preview/unread updates. Added adapter-level race and rollback regressions.

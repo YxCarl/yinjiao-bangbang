@@ -20,7 +20,7 @@ The pin is a reviewed repository candidate, not a claim that a version is perman
 2. Change all `cloudfunctions/*/package.json` files in one pull request. Do not mix the SDK upgrade with unrelated features.
 3. Update `CLOUD_FUNCTION_SDK_VERSION` in `scripts/validate-project.js` and the matching assertion in `tests/project-structure.test.js`.
 4. Run `npm test`, `npm run check:locks`, `npm run test:sdk` (after `npm ci` in `cloudfunctions/sendMessage`) and `npm run audit:cloud` locally and in GitHub Actions.
-5. Deploy all functions to an isolated test environment using cloud-side dependency installation.
+5. Verify the actual runtime and resolved versions before business tests. For this candidate, the tested WeChat cloud-side installer did not reproduce the lock; do not deploy it over historical functions. Cloud acceptance is separate from repository maintenance.
 6. Execute the positive and negative matrix in [Deployment guide](DEPLOYMENT.md), including transactions, authorization, temporary file URLs, video analysis, and replay behavior.
 7. Record the environment type, test date, SDK version, pass/fail result, and sanitized evidence in [Testing and evidence](TESTING.md).
 8. Merge only after review. Redeploy the previous known-good commit if the isolated or staged deployment fails.
@@ -35,9 +35,11 @@ Review upstream stable releases at least once per tagged release and when a secu
 
 Run `npm run check:locks` offline, then `npm run audit:cloud` with npm-registry access. The audit groups byte-equivalent dependency trees (ignoring each function's root name/version) to avoid querying the same tree fourteen times. A changed tree gets its own audit. It checks every function, prints function names, a tree fingerprint, severity counts and public advisory URLs; it never prints credentials or executes dependency install scripts. Network/registry failure is an incomplete audit, never a pass.
 
-The separate **Dependency audit** workflow runs on relevant pushes/pull requests and can be triggered manually in Actions. It has read-only repository permissions, no deployment keys, and no automatic fixes, merges or deployment. High/critical findings fail it; moderate/low findings remain visible. The ordinary **Validate** workflow checks behavior on Node 22 and 24 LTS. Review the [official Node release status](https://nodejs.org/en/about/previous-releases) when maintaining this matrix; the host test runtime is not the CloudBase runtime.
+The separate **Dependency audit** workflow runs on pushes to `main` and `codex/sdk-*`, on pull requests, and on manual dispatch. A documentation-only commit is also audited: the advisory database can change without a lockfile diff. The workflow has read-only repository permissions, no deployment keys, and no automatic fixes, merges or deployment. High/critical findings fail it; moderate/low findings remain visible. The **Validate** workflow checks behavior on Node 22 and 24. Review the [official Node release status](https://nodejs.org/en/about/previous-releases) when maintaining this matrix; the host test runtime is not the CloudBase runtime.
 
 **2026-10-22 comparison:** the previous `3.0.4` tree reported 12 affected entries (4 moderate, 6 high, 2 critical, including inherited findings). Unmodified `4.0.2` still reported 6 (1 moderate, 5 high). The candidate below reports **0 low/moderate/high/critical findings** across all 14 function locks. These are advisory snapshots, not proof that an application has no vulnerabilities or that earlier advisories were exploited.
+
+**2026-12-09 recheck:** [the failing main-branch audit](https://github.com/YxCarl/yinjiao-bangbang/actions/runs/39789992745/job/119863187195) is the October result above. The October candidate `edf33bd` now reports one high finding against `follow-redirects@1.16.1`. All 14 candidate locks now resolve `1.16.3` within Axios's existing range, without an additional override. A fresh registry audit of that tree reports zero findings. See the [upstream advisory](https://github.com/follow-redirects/follow-redirects/security/advisories/GHSA-mrwp-f3q8-3g9p). The Actions job summary shows severity counts, affected packages and advisory links; an unavailable registry result is not reported as zero.
 
 ### Candidate rationale and risks / 候选选择与风险
 
@@ -47,16 +49,16 @@ The separate **Dependency audit** workflow runs on relevant pushes/pull requests
 - BSON 6 declares Node `>=16.20.1`; all installed entry points and contracts are tested on supported Node 22/24 in CI. This does not certify an old Cloud Function runtime. Record and test the actual selected platform runtime before deployment; do not deploy to Node 12/14/16.0.
 - No alias shim, vendored patched dependency, install script, audit suppression, beta wx-server-sdk or `audit fix --force` is used. Remove the overrides only when an upstream SDK supplies clean equivalents and the same acceptance checks pass.
 
-Tree fingerprint: `3421a993380cc524832c2c714f90edde20ee11aeef99c49c525ab0b2e4b85828` (all 14 functions). Re-run the online audit at review/release time; advisories change.
+December tree fingerprint: `7490294e09cf467286a451b68c4e6dd492265ccd64cccd13e0fe35feb44aa202` (all 14 functions). Re-run the online audit at review/release time; advisories change.
 
 ### Remaining merge and deployment gate / 合并与部署门槛
 
 Before release or production use:
 
 1. Review this focused candidate branch; local and CI tests do not authorize a production rollout.
-2. In a new isolated environment, verify that the chosen installer honors npm overrides and the committed lock. Use npm supporting overrides (npm 8.3+); record actual resolved SDK, Axios, database and BSON versions. A cloud installer ignoring overrides restores vulnerable dependencies even if the repository audit is green.
+2. Verify lock and runtime compatibility on the target platform before merging. The 2026-10-23 diagnostic reported Node 16.13.1, SDK 4.0.2, CloudBase Node SDK 3.17.2, Axios 0.27.2 and database 1.4.3 (BSON not reported). The last two versions differ from the overrides and Node 16.13.1 is below BSON 6's minimum. No later cloud result supersedes this checkpoint in the repository. Local `npm ci` and GitHub Actions do not clear this gate.
 3. Run the full deployment matrix, with special attention to transaction-ID propagation, commit conflicts, rollback, missing documents, native Date cursors, `stats.updated`, WeChat identity and protected files. Use both student and mentor test accounts; never historical user data.
 4. Record sanitized evidence and re-run the audit, then review/merge. Do not tag `v0.2.0` or call the cloud gate complete while evidence is missing.
 5. Rollback owner: repository maintainer. Before any deployment, snapshot the current isolated function artifacts/configuration. If the candidate fails, stop rollout and restore those artifacts. The repository pre-upgrade reference is `26ad3dc`; it has known advisories and is **not** a safe production fallback. Do not change database schemas or migrate historical data in this dependency PR.
 
-本候选已消除当前锁定依赖树的已知审计告警，并增加真实 SDK 本地契约测试；隔离云环境验收仍待完成。主分支与云环境不会因推送候选分支而自动更新。本次未改动生产数据、部署凭据或云环境。
+12 月的变更限于仓库依赖、测试和说明，不涉及云资源。此次审计通过的是锁文件对应的依赖树；10 月实测的云端安装结果与它不同，因此保持候选状态，不合并或部署。

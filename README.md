@@ -101,7 +101,7 @@ Do not grant public write access. Client pages should call Cloud Functions for p
 
 ### 3. Deploy Cloud Functions
 
-Upload and deploy every directory under `cloudfunctions/`. Install cloud dependencies when prompted by WeChat Developer Tools.
+For this SDK candidate, check the [dependency and deployment gate](docs/DEPENDENCIES.md) before uploading any functions. A diagnostic on 2026-10-23 found that WeChat cloud-side installation loaded different dependencies from the lockfile. A successful upload or a green GitHub check alone is not a verified cloud deployment.
 
 Apply the database and storage rules only after deploying `getProtectedFileURL`; follow the safe rollout and negative-test matrix in [Security rules](docs/SECURITY_RULES.md). To enable video analysis, configure `ZHIPU_API_KEY` as a server-side environment variable for the `analyzeVideo` Cloud Function. The video flow uses server-issued upload paths, three new tasks per caller per hour, an actual object-size check below 200MB, asynchronous provider jobs, resumable polling, and bounded provider requests. Never store provider keys in client code, public database collections, screenshots, issues, or commits.
 
@@ -121,7 +121,7 @@ These tests establish local business and authorization behavior; they do not cla
 
 ## Security and privacy notes
 
-- The SDK security candidate's 2026-10-22 audit reports zero findings, with installed-SDK contract tests added. It uses two explicit subdependency overrides and is not cloud-validated. Review [Dependency policy and merge/deployment gate](docs/DEPENDENCIES.md); a clean audit does not certify production readiness.
+- The 2026-12-09 audit of the SDK candidate's locked dependencies reports zero findings. This result applies to the candidate branch, not the cloud installation. See the [dependency policy and outstanding merge/deployment checks](docs/DEPENDENCIES.md).
 - A temporary URL for an uploaded teaching video is sent to the configured external model provider when analysis is enabled. Obtain informed consent and define a retention policy before processing real classroom recordings.
 - Selecting the mentor entry point creates no mentor privilege. Applications remain on student permissions until a trusted operator records explicit approval; see [Mentor approval](docs/MENTOR_APPROVAL.md).
 - Database and storage rules are deployment-specific and are not safely inferred by this repository. Start with deny-by-default rules and allow only the minimum access required.

@@ -3,15 +3,7 @@ name: Dependency audit
 on:
   push:
     branches: [main, 'codex/sdk-*']
-    paths:
-      - 'cloudfunctions/**/package*.json'
-      - 'scripts/audit-cloud-dependencies.js'
-      - '.github/workflows/dependency-audit.yml'
   pull_request:
-    paths:
-      - 'cloudfunctions/**/package*.json'
-      - 'scripts/audit-cloud-dependencies.js'
-      - '.github/workflows/dependency-audit.yml'
   workflow_dispatch:
 
 permissions:

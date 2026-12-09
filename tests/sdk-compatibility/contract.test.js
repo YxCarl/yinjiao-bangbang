@@ -63,6 +63,8 @@ test('installed SDK and security overrides resolve to the reviewed versions', ()
   assert.equal(sdkRequire('wx-server-sdk/package.json').version, '4.0.2')
   assert.equal(nodeRequire('@cloudbase/database/package.json').version, '1.5.1')
   assert.equal(nodeRequire('axios/package.json').version, '0.34.0')
+  const axiosRequire = createRequire(nodeRequire.resolve('axios'))
+  assert.equal(axiosRequire('follow-redirects/package.json').version, '1.16.3')
   assert.equal(sdkRequire('@cloudbase/node-sdk/package.json').version, '3.17.2')
 })
 
