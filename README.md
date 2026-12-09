@@ -121,7 +121,7 @@ These tests establish local business and authorization behavior; they do not cla
 
 ## Security and privacy notes
 
-- The 2026-12-09 audit of the SDK candidate's locked dependencies reports zero findings. This result applies to the candidate branch, not the cloud installation. See the [dependency policy and outstanding merge/deployment checks](docs/DEPENDENCIES.md).
+- The 2026-12-09 audit of the locked SDK dependencies reports zero findings. This applies to repository source only: the historical cloud installation did not match that lock. See the [source acceptance and outstanding deployment checks](docs/DEPENDENCIES.md).
 - A temporary URL for an uploaded teaching video is sent to the configured external model provider when analysis is enabled. Obtain informed consent and define a retention policy before processing real classroom recordings.
 - Selecting the mentor entry point creates no mentor privilege. Applications remain on student permissions until a trusted operator records explicit approval; see [Mentor approval](docs/MENTOR_APPROVAL.md).
 - Database and storage rules are deployment-specific and are not safely inferred by this repository. Start with deny-by-default rules and allow only the minimum access required.

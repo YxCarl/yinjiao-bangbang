@@ -23,7 +23,7 @@ The pin is a reviewed repository candidate, not a claim that a version is perman
 5. Verify the actual runtime and resolved versions before business tests. For this candidate, the tested WeChat cloud-side installer did not reproduce the lock; do not deploy it over historical functions. Cloud acceptance is separate from repository maintenance.
 6. Execute the positive and negative matrix in [Deployment guide](DEPLOYMENT.md), including transactions, authorization, temporary file URLs, video analysis, and replay behavior.
 7. Record the environment type, test date, SDK version, pass/fail result, and sanitized evidence in [Testing and evidence](TESTING.md).
-8. Merge only after review. Redeploy the previous known-good commit if the isolated or staged deployment fails.
+8. Record source review and cloud acceptance separately. An explicitly authorized source-only merge does not approve deployment or release. If a future staged deployment fails, stop the rollout.
 
 ## Update cadence / 检查周期
 
@@ -51,14 +51,14 @@ The separate **Dependency audit** workflow runs on pushes to `main` and `codex/s
 
 December tree fingerprint: `7490294e09cf467286a451b68c4e6dd492265ccd64cccd13e0fe35feb44aa202` (all 14 functions). Re-run the online audit at review/release time; advisories change.
 
-### Remaining merge and deployment gate / 合并与部署门槛
+### Source acceptance vs. cloud acceptance / 源码验收与云端验收
 
-Before release or production use:
+On 2026-12-09 the maintainer approved **a source-only merge of PR #8** after the latest Node 22/24 repository and installed-SDK tests and the dependency audit pass. CI checks the installed versions against the reviewed lock and the declared Node requirements. This decision does not change the requirements for a cloud rollout, approve a release, or close [Issue #1](https://github.com/YxCarl/yinjiao-bangbang/issues/1).
 
-1. Review this focused candidate branch; local and CI tests do not authorize a production rollout.
-2. Verify lock and runtime compatibility on the target platform before merging. The 2026-10-23 diagnostic reported Node 16.13.1, SDK 4.0.2, CloudBase Node SDK 3.17.2, Axios 0.27.2 and database 1.4.3 (BSON not reported). The last two versions differ from the overrides and Node 16.13.1 is below BSON 6's minimum. No later cloud result supersedes this checkpoint in the repository. Local `npm ci` and GitHub Actions do not clear this gate.
-3. Run the full deployment matrix, with special attention to transaction-ID propagation, commit conflicts, rollback, missing documents, native Date cursors, `stats.updated`, WeChat identity and protected files. Use both student and mentor test accounts; never historical user data.
-4. Record sanitized evidence and re-run the audit, then review/merge. Do not tag `v0.2.0` or call the cloud gate complete while evidence is missing.
-5. Rollback owner: repository maintainer. Before any deployment, snapshot the current isolated function artifacts/configuration. If the candidate fails, stop rollout and restore those artifacts. The repository pre-upgrade reference is `26ad3dc`; it has known advisories and is **not** a safe production fallback. Do not change database schemas or migrate historical data in this dependency PR.
+**Not cleared for cloud deployment or release:**
 
-12 月的变更限于仓库依赖、测试和说明，不涉及云资源。此次审计通过的是锁文件对应的依赖树；10 月实测的云端安装结果与它不同，因此保持候选状态，不合并或部署。
+1. Verify that the target actually runs the reviewed dependencies on a supported Node version. The 2026-10-23 diagnostic reported Node 16.13.1, SDK 4.0.2, CloudBase Node SDK 3.17.2, Axios 0.27.2 and database 1.4.3 (BSON not reported). Axios and database did not match the lock; Node 16.13.1 is also below BSON 6's declared minimum of 16.20.1. Uploading the locked dependencies alone would not fix that runtime. [Tencent's configuration reference](https://cloud.tencent.com/document/product/583/18580) states that a function's runtime cannot be changed after creation.
+2. Exercise real transactions (conflicts, rollback, retries), Date queries and update results. Verify student/mentor permissions and protected files with two real test identities, without historical user data. Local transport fixtures cannot prove these properties.
+3. Record sanitized cloud evidence and repeat the audit before release. Do not deploy to the historical environment or tag `v0.2.0` on the strength of the source merge. Any future rollout needs maintainer approval and a separately verified rollback artifact; `26ad3dc` has known advisories.
+
+本次只按源码验收合并，不部署、不发版。旧云端安装与锁文件不一致是已知不兼容项，事务、双账号和文件权限仍待真实环境验证；均未记为通过。

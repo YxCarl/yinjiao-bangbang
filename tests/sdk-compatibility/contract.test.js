@@ -15,7 +15,8 @@ const sdkRequire = createRequire(path.join(functionRoot, 'package.json'))
 // Missing dependencies intentionally fail: first run npm ci in sendMessage.
 const sdkPath = sdkRequire.resolve('wx-server-sdk')
 const cloud = sdkRequire('wx-server-sdk')
-const nodeRequire = createRequire(sdkRequire.resolve('@cloudbase/node-sdk'))
+const wxRequire = createRequire(sdkPath)
+const nodeRequire = createRequire(wxRequire.resolve('@cloudbase/node-sdk'))
 const transport = nodeRequire('./utils/tcbapirequester')
 const { EJSON } = createRequire(nodeRequire.resolve('@cloudbase/database'))('bson')
 
@@ -65,7 +66,39 @@ test('installed SDK and security overrides resolve to the reviewed versions', ()
   assert.equal(nodeRequire('axios/package.json').version, '0.34.0')
   const axiosRequire = createRequire(nodeRequire.resolve('axios'))
   assert.equal(axiosRequire('follow-redirects/package.json').version, '1.16.3')
-  assert.equal(sdkRequire('@cloudbase/node-sdk/package.json').version, '3.17.2')
+  assert.equal(wxRequire('@cloudbase/node-sdk/package.json').version, '3.17.2')
+})
+
+test('the CI runtime satisfies every locked production package actually installed by npm ci', () => {
+  const { packages } = sdkRequire('./package-lock.json')
+  const semver = sdkRequire('semver')
+  const entries = Object.entries(packages).filter(([key]) => key)
+  assert.ok(entries.length > 0)
+  for (const [key, locked] of entries) {
+    const installed = JSON.parse(fs.readFileSync(path.join(functionRoot, key, 'package.json'), 'utf8'))
+    assert.equal(installed.version, locked.version, key)
+    if (installed.engines?.node) {
+      assert.ok(semver.satisfies(process.versions.node, installed.engines.node),
+        `${key}@${installed.version} requires Node ${installed.engines.node}; got ${process.versions.node}`)
+    }
+  }
+})
+
+test('the database resolves the locked BSON package; the observed historical Node runtime is unsupported', () => {
+  const dbRequire = createRequire(nodeRequire.resolve('@cloudbase/database'))
+  const { packages } = sdkRequire('./package-lock.json')
+  const bsonPath = path.dirname(dbRequire.resolve('bson'))
+  // BSON 6 exports its entry point, not its package.json.
+  const bsonDirectory = path.resolve(bsonPath, '..')
+  const bson = JSON.parse(fs.readFileSync(path.join(bsonDirectory, 'package.json'), 'utf8'))
+  const lockKey = path.relative(functionRoot, bsonDirectory).split(path.sep).join('/')
+  assert.equal(bson.name, 'bson')
+  assert.equal(bson.version, packages[lockKey].version)
+  assert.equal(bson.version, '6.10.4')
+  const semver = sdkRequire('semver')
+  assert.ok(semver.satisfies(bson.version, nodeRequire('@cloudbase/database/package.json').dependencies.bson))
+  assert.equal(semver.satisfies('16.13.1', bson.engines.node), false)
+  assert.ok(semver.satisfies(process.versions.node, bson.engines.node))
 })
 
 test('all 14 deployed entry points initialize with the real SDK and trusted context API', () => {

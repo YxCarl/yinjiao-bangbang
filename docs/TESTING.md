@@ -49,11 +49,13 @@ This checkpoint proves platform parsing, compilation, packaging, AppID associati
 
 ## Run locally / 本地运行
 
-### 2026-12-09: why main is red / 主分支红叉说明
+### 2026-12-09: audit failure on main commit 26ad3dc / 历史提交红叉说明
 
 On `main` commit `26ad3dc`, [Node 22/24 validation passed](https://github.com/YxCarl/yinjiao-bangbang/actions/runs/39789992563) but [the dependency audit failed](https://github.com/YxCarl/yinjiao-bangbang/actions/runs/39789992745/job/119863187195) with 2 critical, 6 high and 4 moderate affected entries. All 14 functions shared this tree; those counts are not multiplied by 14.
 
 The October candidate subsequently picked up one new advisory. The December candidate updates only the `follow-redirects` package in the 14 locks; its online audit now reports zero findings. The SDK suite checks the version actually resolved by Axios and runs the existing redirect/timeout transport tests. An October diagnostic **after the preview checkpoint below** found the cloud installer still resolved older packages on Node 16.13.1. See [dependency evidence](DEPENDENCIES.md). No cloud configuration, deployment or business data was changed for this December check.
+
+**Source-only decision:** the maintainer authorized merging PR #8 on passing Node 22/24 checks and audit, without deploying or releasing. The installed-SDK suite now also compares every locked package in the representative install to its installed version, checks its Node requirement and checks BSON resolved by the database SDK. Node 16.13.1 is not within BSON 6.10.4's supported range. This is a compatibility constraint, not a test run on the old cloud runtime. The dated merge-gate notes below describe the policy at those earlier checkpoints; the [current deployment gate](DEPENDENCIES.md) remains in force.
 
 ### Compatibility checkpoint: 2026-10-23 / 兼容性验收进展
 

@@ -21,7 +21,7 @@ Evidence: [v0.1.0 public beta](https://github.com/YxCarl/yinjiao-bangbang/releas
 
 ## Now: v0.2.0 secure and reproducible deployment / 当前：安全且可复现的部署
 
-2026-12-09：修复分支的 14 个锁文件已更新 `follow-redirects` 并重新审计。10 月诊断已确认当时的微信云端安装没有使用锁定的依赖版本；云端验收仍未通过。[PR #8](https://github.com/YxCarl/yinjiao-bangbang/pull/8) 保持草稿，未发布新版本。详见[依赖策略](DEPENDENCIES.md)。
+2026-12-09：14 个锁文件已更新 `follow-redirects` 并重新审计。[PR #8](https://github.com/YxCarl/yinjiao-bangbang/pull/8) 按源码范围验收，合并不触发部署或发版。10 月微信云端实测与锁文件不符，云端事务、双账号和受保护文件验证仍未完成。详见[依赖策略](DEPENDENCIES.md)。
 
 2026-10-23 compatibility follow-up: the installed-SDK suite now has **12 passing contracts**, alongside 132 repository tests and zero dependency audit findings. WeChat Developer Tools 2.02.2608070 successfully compiled a **203,828-byte development preview**. This is not a Cloud Function deployment: the maintainer deferred creating an isolated environment, so live SDK/runtime, rules and dual-account verification remain pending. See [Testing and evidence](TESTING.md).
 
