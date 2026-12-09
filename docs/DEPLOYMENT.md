@@ -2,6 +2,8 @@
 
 This guide describes a development deployment. It is not a substitute for a privacy, security, or legal review.
 
+**SDK candidate warning:** a diagnostic on 2026-10-23 found Node 16.13.1 and older subdependencies after WeChat cloud-side installation. Do not apply this full-deployment checklist to a historical environment. The [dependency gate](DEPENDENCIES.md) records the versions and outstanding compatibility checks.
+
 ## 1. Prepare a Mini Program
 
 1. Create or select a WeChat Mini Program and enable Cloud Development.
@@ -56,11 +58,11 @@ Lesson-plan documents use an order-request-specific `moke/` path issued by `addO
 
 The reference message policy permits 30 new messages per caller per minute. A replay does not consume another slot or increment unread state twice. Voice uploads use an owner-authorized, message-specific `chat/` path; the final send must reference that exact MP3 and declare a duration from 1 to 60 seconds.
 
-Use cloud-side dependency installation. Keep the SDK versions declared by each function until an upgrade is tested in a separate pull request.
+Use a dependency packaging method verified against the lockfile and actual cloud versions. Cloud-side dependency installation has **failed** that check for this candidate; do not assume that a successful upload preserves npm overrides. Keep the SDK versions declared by each function until an upgrade is tested in a separate pull request.
 
 All committed functions pin the same SDK baseline. Follow the review, isolated deployment, evidence, and rollback procedure in [Dependency policy](DEPENDENCIES.md) before changing it.
 
-Each function now has a committed `package-lock.json`. For a reviewed local dependency installation, run `npm ci --ignore-scripts --omit=dev` **inside the function directory**, not a project-root `npm install --prefix` command. Keep generated modules out of Git. Confirm how the selected WeChat deployment mode uses the lockfile and cloud runtime; a local lock does not prove the cloud reproduced it. Current SDK dependency advisories remain a production-release blocker; see [the upgrade gate](DEPENDENCIES.md).
+Each function has a committed `package-lock.json`. For a reviewed local dependency installation, run `npm ci --ignore-scripts --omit=dev` **inside the function directory**, not a project-root `npm install --prefix` command. Keep generated modules out of Git. The SDK requires npm overrides: confirm the chosen WeChat installation mode honors both overrides and locks, and record actual resolved versions and the selected Node runtime. An installer ignoring overrides can restore vulnerable dependencies. [PR #8](https://github.com/YxCarl/yinjiao-bangbang/pull/8) is a source-only change; the [cloud deployment and release checks](DEPENDENCIES.md) remain outstanding. Do not deploy to a historical/production environment before isolated acceptance.
 
 ## 5. Configure video analysis
 
